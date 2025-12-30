@@ -1,0 +1,55 @@
+package com.reely.modules.interaction.entity;
+
+import com.reely.modules.feed.entity.Video;
+import com.reely.modules.user.dto.UserDTO;
+import com.reely.modules.user.entity.User;
+import jakarta.persistence.*;
+import lombok.*;
+import org.w3c.dom.Text;
+
+import java.time.Instant;
+
+@Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Comment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "video_id", referencedColumnName = "id")
+    private Video video;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "root_comment_id" , referencedColumnName = "id")
+    private Comment rootComment;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reply_comment_id", referencedColumnName = "id")
+    private Comment replyToComment;
+
+    private Integer replyCount;
+    private Integer deletedFlag;
+    private String text;
+    private Instant createdAt;
+    private Instant updatedAt;
+
+    @PrePersist
+    public void prePersist() {
+        createdAt = Instant.now();
+        updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        updatedAt = Instant.now();
+    }
+
+}
